@@ -1,50 +1,742 @@
 <!DOCTYPE html>
-<html lang="vi" class="scroll-smooth">
+<html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chúc Mừng Sinh Nhật Bảo An - Công Chúa Nhỏ</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        pastelPink: '#FFC0CB',
-                        pastelMint: '#A8E6CF',
-                        pastelYellow: '#FFD3B6',
-                        pastelBg: '#FAFAFA',
-                        pastelRed: '#FF6B6B',
-                    },
-                    fontFamily: {
-                        sans: ['"Be Vietnam Pro"', 'sans-serif'],
-                        handwriting: ['"Pacifico"', 'cursive'],
-                    },
-                    boxShadow: {
-                        canva: '0 10px 30px rgba(255, 182, 193, 0.3)',
-                        glass: '0 8px 32px 0 rgba(31, 38, 135, 0.07)',
-                    }
-                }
-            }
-        }
-    </script>
-    <!-- Google Fonts -->
+    <meta name="theme-color" content="#f7c6d0">
+    <title>Chúc Mừng Sinh Nhật Bảo An</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Canvas Confetti -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --ink: #4a3640;
+            --muted: #806772;
+            --pink: #f7c6d0;
+            --pink-dark: #d97289;
+            --cream: #fffaf7;
+            --yellow: #f6d890;
+            --mint: #b9d7ca;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
         body {
-            font-family: 'Be Vietnam Pro', sans-serif;
-            background-color: #FAFAFA;
-            color: #4A4A4A;
+            margin: 0;
+            color: var(--ink);
+            font-family: "Be Vietnam Pro", sans-serif;
+            background:
+                radial-gradient(circle at 15% 10%, rgba(247, 198, 208, .55), transparent 24rem),
+                radial-gradient(circle at 90% 30%, rgba(185, 215, 202, .45), transparent 22rem),
+                var(--cream);
             overflow-x: hidden;
         }
-        .glass-card {
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(10px);
-            -webkit-
+
+        button,
+        a {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .page-shell {
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .floating-shape {
+            position: absolute;
+            border-radius: 999px;
+            opacity: .4;
+            filter: blur(1px);
+            animation: drift 8s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .shape-one {
+            width: 12rem;
+            height: 12rem;
+            background: var(--pink);
+            top: 7rem;
+            left: -6rem;
+        }
+
+        .shape-two {
+            width: 9rem;
+            height: 9rem;
+            background: var(--yellow);
+            right: -3rem;
+            top: 30rem;
+            animation-delay: -3s;
+        }
+
+        .shape-three {
+            width: 7rem;
+            height: 7rem;
+            background: var(--mint);
+            left: 8%;
+            bottom: 4rem;
+            animation-delay: -5s;
+        }
+
+        .container {
+            width: min(1120px, calc(100% - 2rem));
+            margin-inline: auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.25rem 0;
+        }
+
+        .brand {
+            display: flex;
+            gap: .7rem;
+            align-items: center;
+            font-weight: 700;
+            letter-spacing: .02em;
+        }
+
+        .brand-mark {
+            display: grid;
+            place-items: center;
+            width: 2.4rem;
+            height: 2.4rem;
+            border-radius: 50%;
+            background: var(--pink);
+            color: var(--pink-dark);
+            box-shadow: 0 8px 22px rgba(217, 114, 137, .24);
+        }
+
+        .nav-note {
+            color: var(--muted);
+            font-size: .9rem;
+        }
+
+        .hero {
+            min-height: calc(100vh - 90px);
+            display: grid;
+            grid-template-columns: 1.1fr .9fr;
+            gap: clamp(2rem, 7vw, 6rem);
+            align-items: center;
+            padding: 3.5rem 0 6rem;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: .55rem;
+            padding: .55rem .9rem;
+            border: 1px solid rgba(217, 114, 137, .18);
+            background: rgba(255, 255, 255, .7);
+            border-radius: 999px;
+            color: var(--pink-dark);
+            font-size: .86rem;
+            font-weight: 600;
+        }
+
+        h1,
+        h2,
+        h3 {
+            margin-top: 0;
+            font-family: "Playfair Display", serif;
+        }
+
+        h1 {
+            max-width: 760px;
+            margin: 1.4rem 0 1.1rem;
+            font-size: clamp(3.2rem, 7vw, 6.8rem);
+            line-height: .96;
+            letter-spacing: -.035em;
+        }
+
+        .name {
+            color: var(--pink-dark);
+            font-style: italic;
+        }
+
+        .hero-copy {
+            max-width: 590px;
+            margin: 0 0 2rem;
+            color: var(--muted);
+            font-size: clamp(1rem, 2vw, 1.15rem);
+            line-height: 1.85;
+        }
+
+        .actions {
+            display: flex;
+            gap: .9rem;
+            flex-wrap: wrap;
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: .55rem;
+            min-height: 3.2rem;
+            padding: .8rem 1.35rem;
+            border: 0;
+            border-radius: 999px;
+            text-decoration: none;
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .button:hover,
+        .button:focus-visible {
+            transform: translateY(-2px);
+        }
+
+        .button-primary {
+            color: var(--white);
+            background: var(--pink-dark);
+            box-shadow: 0 12px 28px rgba(217, 114, 137, .32);
+        }
+
+        .button-secondary {
+            color: var(--ink);
+            background: rgba(255, 255, 255, .82);
+            border: 1px solid rgba(74, 54, 64, .1);
+        }
+
+        .cake-stage {
+            display: grid;
+            place-items: center;
+            min-height: 440px;
+            position: relative;
+        }
+
+        .cake-glow {
+            position: absolute;
+            width: 72%;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            background: rgba(247, 198, 208, .42);
+            filter: blur(4px);
+        }
+
+        .cake {
+            position: relative;
+            width: min(360px, 90%);
+            animation: float 4.8s ease-in-out infinite;
+        }
+
+        .cake-top,
+        .cake-middle,
+        .cake-bottom {
+            margin-inline: auto;
+            border-radius: 1.2rem 1.2rem .8rem .8rem;
+            position: relative;
+            box-shadow: inset 0 -12px rgba(112, 72, 82, .06);
+        }
+
+        .cake-top {
+            width: 58%;
+            height: 82px;
+            background: #f5c3cc;
+        }
+
+        .cake-middle {
+            width: 78%;
+            height: 92px;
+            margin-top: -8px;
+            background: #f8dfb4;
+        }
+
+        .cake-bottom {
+            width: 100%;
+            height: 112px;
+            margin-top: -8px;
+            background: #b9d7ca;
+        }
+
+        .icing {
+            position: absolute;
+            inset: 0 0 auto;
+            height: 25px;
+            background: rgba(255, 255, 255, .82);
+            border-radius: 1.2rem 1.2rem 50% 50%;
+        }
+
+        .icing::after {
+            content: "";
+            position: absolute;
+            width: 18px;
+            height: 29px;
+            top: 14px;
+            left: 22%;
+            border-radius: 0 0 14px 14px;
+            background: rgba(255, 255, 255, .82);
+            box-shadow: 72px 5px 0 rgba(255, 255, 255, .82), 144px -2px 0 rgba(255, 255, 255, .82);
+        }
+
+        .candle {
+            position: absolute;
+            width: 12px;
+            height: 58px;
+            left: calc(50% - 6px);
+            top: -49px;
+            border-radius: 8px;
+            background: repeating-linear-gradient(135deg, #fff 0 7px, var(--pink-dark) 7px 14px);
+        }
+
+        .flame {
+            position: absolute;
+            width: 22px;
+            height: 28px;
+            left: -5px;
+            top: -25px;
+            border-radius: 50% 50% 45% 45%;
+            background: #f6b84a;
+            transform-origin: bottom;
+            animation: flicker .8s ease-in-out infinite alternate;
+            box-shadow: 0 0 26px #f5d071;
+        }
+
+        .plate {
+            width: 112%;
+            height: 24px;
+            margin: .7rem -6%;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 12px 25px rgba(74, 54, 64, .12);
+        }
+
+        .wish-section {
+            padding: 6rem 0;
+            background: rgba(255, 255, 255, .56);
+            border-top: 1px solid rgba(74, 54, 64, .06);
+            border-bottom: 1px solid rgba(74, 54, 64, .06);
+        }
+
+        .section-heading {
+            max-width: 690px;
+            margin: 0 auto 3rem;
+            text-align: center;
+        }
+
+        .section-heading h2 {
+            margin-bottom: .8rem;
+            font-size: clamp(2.1rem, 5vw, 3.7rem);
+            line-height: 1.08;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            line-height: 1.8;
+        }
+
+        .wish-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.25rem;
+        }
+
+        .wish-card {
+            min-height: 240px;
+            padding: 2rem;
+            background: rgba(255, 255, 255, .9);
+            border: 1px solid rgba(74, 54, 64, .07);
+            border-radius: 1.6rem;
+            box-shadow: 0 18px 55px rgba(74, 54, 64, .07);
+            transition: transform .25s ease, box-shadow .25s ease;
+        }
+
+        .wish-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 24px 65px rgba(74, 54, 64, .11);
+        }
+
+        .wish-card:nth-child(2) {
+            background: #fff4f5;
+        }
+
+        .wish-card:nth-child(3) {
+            background: #f4faf7;
+        }
+
+        .wish-icon {
+            display: grid;
+            place-items: center;
+            width: 3.2rem;
+            height: 3.2rem;
+            margin-bottom: 1.4rem;
+            border-radius: 1rem;
+            background: var(--pink);
+            color: var(--pink-dark);
+            font-size: 1.35rem;
+        }
+
+        .wish-card h3 {
+            margin-bottom: .8rem;
+            font-size: 1.55rem;
+        }
+
+        .wish-card p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.75;
+        }
+
+        .closing {
+            padding: 7rem 0;
+            text-align: center;
+        }
+
+        .closing h2 {
+            margin: 0 auto 1.2rem;
+            max-width: 800px;
+            font-size: clamp(2.3rem, 6vw, 5rem);
+            line-height: 1.06;
+        }
+
+        .closing p {
+            max-width: 620px;
+            margin: 0 auto 2.2rem;
+            color: var(--muted);
+            line-height: 1.8;
+        }
+
+        .footer {
+            padding: 1.5rem 0 2.5rem;
+            color: var(--muted);
+            text-align: center;
+            font-size: .86rem;
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            z-index: 20;
+            display: grid;
+            place-items: center;
+            padding: 1.2rem;
+            background: rgba(74, 54, 64, .42);
+            backdrop-filter: blur(8px);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity .25s ease, visibility .25s ease;
+        }
+
+        .modal.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-card {
+            width: min(520px, 100%);
+            padding: clamp(2rem, 6vw, 3.5rem);
+            background: var(--cream);
+            border-radius: 2rem;
+            text-align: center;
+            box-shadow: 0 30px 80px rgba(74, 54, 64, .24);
+            transform: translateY(18px) scale(.98);
+            transition: transform .25s ease;
+        }
+
+        .modal.open .modal-card {
+            transform: translateY(0) scale(1);
+        }
+
+        .modal-heart {
+            display: grid;
+            place-items: center;
+            width: 5rem;
+            height: 5rem;
+            margin: 0 auto 1.4rem;
+            border-radius: 50%;
+            background: var(--pink);
+            color: var(--pink-dark);
+            font-size: 2.3rem;
+        }
+
+        .modal-card h2 {
+            margin-bottom: .9rem;
+            font-size: 2.2rem;
+        }
+
+        .modal-card p {
+            color: var(--muted);
+            line-height: 1.8;
+        }
+
+        .modal-close {
+            margin-top: 1.2rem;
+        }
+
+        .confetti {
+            position: fixed;
+            z-index: 30;
+            width: 9px;
+            height: 14px;
+            top: -20px;
+            pointer-events: none;
+            animation: fall var(--fall-time) linear forwards;
+        }
+
+        @keyframes drift {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(14px, -18px); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(-1deg); }
+            50% { transform: translateY(-14px) rotate(1deg); }
+        }
+
+        @keyframes flicker {
+            from { transform: scale(.95) rotate(-3deg); }
+            to { transform: scale(1.08) rotate(3deg); }
+        }
+
+        @keyframes fall {
+            to {
+                transform: translate(var(--drift), 105vh) rotate(720deg);
+            }
+        }
+
+        @media (max-width: 800px) {
+            .hero {
+                grid-template-columns: 1fr;
+                text-align: center;
+                padding-top: 4.5rem;
+            }
+
+            .hero-copy {
+                margin-inline: auto;
+            }
+
+            .actions {
+                justify-content: center;
+            }
+
+            .cake-stage {
+                min-height: 390px;
+            }
+
+            .wish-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .wish-card {
+                min-height: auto;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .nav-note {
+                display: none;
+            }
+
+            h1 {
+                font-size: clamp(3rem, 15vw, 4.5rem);
+            }
+
+            .hero {
+                padding-bottom: 4.5rem;
+            }
+
+            .button {
+                width: 100%;
+            }
+
+            .cake-stage {
+                min-height: 320px;
+            }
+
+            .cake {
+                width: 270px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-shell">
+        <div class="floating-shape shape-one"></div>
+        <div class="floating-shape shape-two"></div>
+        <div class="floating-shape shape-three"></div>
+
+        <header class="container">
+            <nav aria-label="Điều hướng trang">
+                <div class="brand">
+                    <span class="brand-mark" aria-hidden="true">♡</span>
+                    <span>Một ngày thật đặc biệt</span>
+                </div>
+                <span class="nav-note">Gửi đến công chúa nhỏ của gia đình</span>
+            </nav>
+        </header>
+
+        <main>
+            <section class="container hero">
+                <div>
+                    <span class="eyebrow">✦ Chúc mừng sinh nhật ✦</span>
+                    <h1>Chúc mừng sinh nhật <span class="name">Bảo An</span>!</h1>
+                    <p class="hero-copy">
+                        Chúc con luôn khỏe mạnh, vui tươi và lớn lên thật ngoan.
+                        Mong mỗi ngày của con đều tràn ngập tiếng cười, những điều kỳ diệu
+                        và thật nhiều yêu thương.
+                    </p>
+                    <div class="actions">
+                        <button class="button button-primary" id="celebrateButton" type="button">
+                            <span aria-hidden="true">✦</span>
+                            Nhận lời chúc
+                        </button>
+                        <a class="button button-secondary" href="#loi-chuc">Xem lời chúc</a>
+                    </div>
+                </div>
+
+                <div class="cake-stage" aria-label="Bánh sinh nhật với nến">
+                    <div class="cake-glow"></div>
+                    <div class="cake">
+                        <div class="cake-top">
+                            <div class="icing"></div>
+                            <div class="candle">
+                                <div class="flame"></div>
+                            </div>
+                        </div>
+                        <div class="cake-middle">
+                            <div class="icing"></div>
+                        </div>
+                        <div class="cake-bottom">
+                            <div class="icing"></div>
+                        </div>
+                        <div class="plate"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="wish-section" id="loi-chuc">
+                <div class="container">
+                    <div class="section-heading">
+                        <span class="eyebrow">Gửi con yêu</span>
+                        <h2>Những điều tốt đẹp nhất</h2>
+                        <p>Mỗi lời chúc dưới đây là một món quà nhỏ, dành riêng cho Bảo An trong tuổi mới.</p>
+                    </div>
+
+                    <div class="wish-grid">
+                        <article class="wish-card">
+                            <div class="wish-icon" aria-hidden="true">☀</div>
+                            <h3>Khỏe mạnh mỗi ngày</h3>
+                            <p>Chúc con luôn đầy năng lượng, ăn ngon, ngủ sâu và cười thật tươi mỗi sáng.</p>
+                        </article>
+                        <article class="wish-card">
+                            <div class="wish-icon" aria-hidden="true">★</div>
+                            <h3>Học giỏi & ngoan ngoãn</h3>
+                            <p>Chúc con luôn tò mò, ham học hỏi và tự tin khám phá thế giới quanh mình.</p>
+                        </article>
+                        <article class="wish-card">
+                            <div class="wish-icon" aria-hidden="true">♡</div>
+                            <h3>Luôn được yêu thương</h3>
+                            <p>Chúc con lớn lên trong yêu thương, biết sẻ chia và luôn là niềm vui của gia đình.</p>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <section class="container closing">
+                <h2>Ước một điều thật đẹp, rồi thổi nến nhé!</h2>
+                <p>
+                    Mong tuổi mới của con sẽ là một hành trình đầy màu sắc,
+                    với thật nhiều kỷ niệm đáng nhớ và những điều kỳ diệu đang chờ phía trước.
+                </p>
+                <button class="button button-primary" id="wishButton" type="button">
+                    Thổi nến & ước điều đẹp
+                </button>
+            </section>
+        </main>
+
+        <footer class="footer container">
+            Làm bằng tất cả yêu thương — Chúc Bảo An sinh nhật vui vẻ!
+        </footer>
+    </div>
+
+    <div class="modal" id="wishModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-card">
+            <div class="modal-heart" aria-hidden="true">♥</div>
+            <h2 id="modalTitle">Sinh nhật vui vẻ, Bảo An!</h2>
+            <p>
+                Con là món quà tuyệt vời nhất của gia đình.
+                Chúc con luôn hạnh phúc, bình an và có một tuổi mới thật rực rỡ!
+            </p>
+            <button class="button button-primary modal-close" id="closeModal" type="button">
+                Gửi một cái ôm
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById("wishModal");
+        const celebrateButton = document.getElementById("celebrateButton");
+        const wishButton = document.getElementById("wishButton");
+        const closeModal = document.getElementById("closeModal");
+        const colors = ["#f7c6d0", "#d97289", "#f6d890", "#b9d7ca", "#ffffff"];
+
+        function createConfetti() {
+            const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            if (reduceMotion) return;
+
+            for (let i = 0; i < 72; i += 1) {
+                const piece = document.createElement("span");
+                piece.className = "confetti";
+                piece.style.left = Math.random() * 100 + "vw";
+                piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.setProperty("--drift", (Math.random() * 220 - 110) + "px");
+                piece.style.setProperty("--fall-time", (Math.random() * 2.4 + 2.8) + "s");
+                piece.style.animationDelay = (Math.random() * .5) + "s";
+                piece.style.transform = "rotate(" + (Math.random() * 180) + "deg)";
+                document.body.appendChild(piece);
+                piece.addEventListener("animationend", () => piece.remove());
+            }
+        }
+
+        function openModal() {
+            modal.classList.add("open");
+            createConfetti();
+            closeModal.focus();
+        }
+
+        function hideModal() {
+            modal.classList.remove("open");
+            celebrateButton.focus();
+        }
+
+        celebrateButton.addEventListener("click", openModal);
+        wishButton.addEventListener("click", openModal);
+        closeModal.addEventListener("click", hideModal);
+
+        modal.addEventListener("click", (event) => {
+            if (event.target === modal) hideModal();
+        });
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && modal.classList.contains("open")) {
+                hideModal();
+            }
+        });
+    </script>
+</body>
+</html>
