@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="vi" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow Pro - Quản lý công việc thông minh</title>
+    
+    <!-- Google Fonts: Be Vietnam Pro -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Be Vietnam Pro"', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            DEFAULT: '#2563EB',
+                            dark: '#1D4ED8',
+                            light: '#EFF6FF',
+                        },
+                        accent: {
+                            DEFAULT: '#FF5722',
+                            hover: '#F4511E',
+                            light: '#FBE9E7'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-[#F8F9FA] dark:bg-[#121212] text-gray-800 dark:text-gray-100 font-sans min-h-screen flex flex-col transition-colors duration-300">
+
+    <!-- HEADER CỐ ĐỊNH -->
+    <header class="sticky top-0 z-40 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 px-4 lg:px-8 h-16 flex items-center justify-between transition-colors duration-300">
+        <!-- Logo / Tiêu đề ứng dụng -->
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
+                <i data-lucide="check-square" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-lg bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">TaskFlow Pro</h1>
+                <p class="text-xs text-gray-400 hidden sm:block">Quản lý dự án & công việc đỉnh cao</p>
+            </div>
+        </div>
+
+        <!-- Thanh tìm kiếm nhanh ở giữa -->
+        <div class="hidden md:flex items-center relative w-96">
+            <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5"></i>
+            <input type="text" id="searchInput" placeholder="Tìm kiếm công việc, nhãn, nội dung..." class="w-full bg-gray-100 dark:bg-gray-800 border border-transparent focus:border-blue-500 dark:focus:border-blue-500 rounded-xl pl-10 pr-4 py-2 text-sm focus:outline-none transition-all">
+        </div>
+
+        <!-- Công cụ bên phải (DarkMode toggle & Avatar) -->
+        <div class="flex items-center space-x-3">
+            <button id="themeToggle" class="p-2.5 rounded-xl bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors" title="Chuyển đổi giao diện">
+                <i data-lucide="sun" class="w-5 h-5 hidden dark:block text-amber-400"></i>
+                <i data-lucide="moon" class="w-5 h-5 block dark:hidden text-gray-600"></i>
+            </button>
+            <div class="flex items-center space-x-2 pl-2 border-l border-gray-200 dark:border-gray-800">
+                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=faces" alt="Avatar" class="w-10 h-10 rounded-xl object-cover ring-2 ring-blue-500/20">
+                <div class="hidden lg:block text-left">
+                    <p class="text-sm font-semibold leading-tight">Thảo Vy</p>
+                    <p class="text-xs text-gray-400">Quản lý dự án</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- THANH TÌM KIẾM MOBILE (Chỉ hiện trên màn hình nhỏ) -->
+    <div class="md:hidden p-4 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800">
+        <div class="flex items-center relative w-full">
+            <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5"></i>
+            <input type="text" id="searchMobileInput" placeholder="Tìm kiếm công việc..." class="w-full bg-gray-100 dark:bg-gray-800 border border-transparent rounded-xl pl-10 pr-4 py-2 text-sm focus:outline-none">
+        </div>
+    </div>
+
+    <!-- KHU VỰC CHÍNH (MAIN CONTENT - CHIA 2 CỘT) -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 lg:p-8 grid grid-cols-1 lg:grid-cols-10 gap-8">
+        
+        <!-- CỘT TRÁI (70%): Không gian hiển thị nội dung trọng tâm -->
+        <div class="lg:col-span-7 flex flex-col space-y-6">
+            
+            <!-- Tiêu đề phần & Nút thêm mới -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold tracking-tight">Danh sách công việc</h2>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Quản lý, sắp xếp và theo dõi tiến độ các nhiệm vụ của bạn.</p>
+                </div>
+                <button onclick="openModal()" class="inline-flex items-center justify-center space-x-2 bg-accent hover:bg-accent-hover text-white px-5 py-2.5 rounded-xl font-medium shadow-lg shadow-accent/25 transition-all transform hover:-translate-y-0.5 active:translate-y-0">
+                    <i data-lucide="plus" class="w-5 h-5"></i>
+                    <span>Thêm công việc</span>
+                </button>
+            </div>
+
+            <!-- Tabs Trạng thái lọc nhanh -->
+            <div class="flex items-center space-x-2 overflow-x-auto pb-2 scrollbar-none">
+                <button onclick="filterByStatus('all')" class="status-tab px-4 py-2 rounded-xl text-sm font-medium bg-blue-600 text-white shadow-sm transition-all whitespace-nowrap" data-status="all">Tất cả</button>
+                <button onclick="filterByStatus('Chưa bắt đầu')" class="status-tab px-4 py-2 rounded-xl text-sm font-medium bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all whitespace-nowrap" data-status="Chưa bắt đầu">Chưa bắt đầu</button>
+                <button onclick="filterByStatus('Đang thực hiện')" class="status-tab px-4 py-2 rounded-xl text-sm font-medium bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all whitespace-nowrap" data-status="Đang thực hiện">Đang thực hiện</button>
+                <button onclick="filterByStatus('Hoàn thành')" class="status-tab px-4 py-2 rounded-xl text-sm font-medium bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all whitespace-nowrap" data-status="Hoàn thành">Hoàn thành</button>
+            </div>
+
+            <!-- Vùng hiển thị Danh sách thẻ (Cards Container) -->
+            <div id="taskList" class="space-y-4">
+                <!-- Render bằng Javascript -->
+            </div>
+
+            <!-- Trạng thái trống (Empty State) -->
+            <div id="emptyState" class="hidden flex-col items-center justify-center p-12 bg-white dark:bg-gray-800/50 rounded-2xl border border-dashed border-gray-300 dark:border-gray-700 text-center">
+                <div class="w-16 h-16 rounded-2xl bg-blue-50 dark:bg-gray-800 flex items-center justify-center text-blue-500 mb-4">
+                    <i data-lucide="folder-open" class="w-8 h-8"></i>
+                </div>
+                <h3 class="font-bold text-lg">Không tìm thấy công việc nào</h3>
+                <p class="text-sm text-gray-400 mt-1 max-w-sm">Thử thay đổi từ khóa tìm kiếm hoặc tạo một công việc mới để bắt đầu.</p>
+            </div>
+        </div>
+
+        <!-- CỘT PHẢI (30%): Bảng điều khiển (Sidebar/Panel) -->
+        <div class="lg:col-span-3 flex flex-col space-y-6">
+            
+            <!-- Thống kê nhanh tiến độ -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-200/60 dark:border-gray-700/60">
+                <h3 class="font-bold text-base mb-4 flex items-center justify-between">
+                    <span>Tiến độ tổng quan</span>
+                    <i data-lucide="bar-chart-3" class="w-5 h-5 text-blue-500"></i>
+                </h3>
+                
+                <!-- Thanh phần trăm hoàn thành -->
+                <div class="space-y-2 mb-6">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-500 dark:text-gray-400">Hoàn thành</span>
+                        <span id="progressPercent" class="font-bold text-blue-600 dark:text-blue-400">0%</span>
+                    </div>
+                    <div class="w-full bg-gray-100 dark:bg-gray-700 h-3 rounded-full overflow-hidden">
+                        <div id="progressBar" class="bg-gradient-to-r from-blue-600 to-indigo-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Số liệu chi tiết -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-gray-50 dark:bg-gray-900/50 p-3.5 rounded-xl border border-gray-100 dark:border-gray-800">
+                        <p class="text-xs text-gray-400">Tổng nhiệm vụ</p>
+                        <p id="totalCount" class="text-xl font-bold mt-1">0</p>
+                    </div>
+                    <div class="bg-emerald-50/50 dark:bg-emerald-950/20 p-3.5 rounded-xl border border-emerald-100 dark:border-emerald-900/30">
+                        <p class="text-xs text-emerald-600 dark:text-emerald-400">Đã xong</p>
+                        <p id="completedCount" class="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bộ lọc nâng cao -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-200/60 dark:border-gray-700/60">
+                <h3 class="font-bold text-base mb-4 flex items-center justify-between">
+                    <span>Bộ lọc nâng cao</span>
+                    <i data-lucide="filter" class="w-5 h-5 text-blue-500"></i>
+                </h3>
+
+                <div class="space-y-4">
+                    <!-- Lọc theo độ ưu tiên -->
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Độ ưu tiên</label>
+                        <select id="filterPriority" class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-blue-500 transition-colors">
+                            <option value="all">Tất cả mức độ</option>
+                            <option value="Cao">Cao</option>
+                            <option value="Trung bình">Trung bình</option>
+                            <option value="Thấp">Thấp</option>
+                        </select>
+                    </div>
+
+                    <!-- Lọc theo Nhãn (Tag) -->
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Nhãn dán</label>
+                        <select id="filterTag" class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-blue-500 transition-colors">
+                            <option value="all">Tất cả nhãn</option>
+                            <option value="#ThiếtKế">#ThiếtKế</option>
+                            <option value="#KinhDoanh">#KinhDoanh</option>
+                            <option value="#KỹThuật">#KỹThuật</option>
+                        </select>
+                    </div>
+
+                    <button onclick="resetFilters()" class="w-full py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-sm font-medium rounded-xl transition-colors">
+                        Đặt lại bộ lọc
+                    </button>
+                </div>
+            </div>
+
+            <!-- Thao tác nhanh / Gợi ý -->
+            <div class="bg-gradient-to-br from-blue-600 to-indigo-700 text-white rounded-2xl p-6 shadow-lg shadow-blue-500/10">
+                <div class="flex items-center space-x-3 mb-3">
+                    <div class="p-2 bg-white/10 rounded-lg">
+                        <i data-lucide="sparkles" class="w-5 h-5 text-amber-300"></i>
+                    </div>
+                    <h4 class="font-bold">Mẹo năng suất</h4>
+                </div>
+                <p class="text-xs text-blue-100 leading-relaxed">Hãy hoàn thành các nhiệm vụ có độ ưu tiên "Cao" vào đầu giờ sáng để đạt hiệu suất công việc tốt nhất!</p>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- FOOTER TỐI GIẢN -->
+    <footer class="bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 py-6 px-4 lg:px-8 mt-12 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500 dark:text-gray-400">
+            <p>© 2024 TaskFlow Pro. Thiết kế chuẩn Canva UI/UX.</p>
+            
+            <div class="flex items-center space-x-6">
+                <!-- Trạng thái hệ thống Online/Offline -->
+                <div class="flex items-center space-x-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>Hệ thống trực tuyến</span>
+                </div>
+                <a href="#" class="hover:text-blue-600 transition-colors">Trợ giúp</a>
+                <a href="#" class="hover:text-blue-600 transition-colors">Bảo mật</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL THÊM / SỬA CÔNG VIỆC -->
+    <div id="taskModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="bg-white dark:bg-gray-800 rounded-3xl w-full max-w-lg p-6 lg:p-8 shadow-2xl transform scale-95 transition-transform duration-300 m-4 border border-gray-100 dark:border-gray-700">
+            
+            <div class="flex items-center justify-between pb-4 border-b border-gray-100 dark:border-gray-700 mb-6">
+                <h3 id="modalTitle" class="text-xl font-bold">Thêm công việc mới</h3>
+                <button onclick="closeModal()" class="p-2 rounded-xl text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="taskForm" onsubmit="handleFormSubmit(event)" class="space-y-4">
+                <input type="hidden" id="taskId">
+
+                <div>
+                    <label class="block text-sm font-semibold mb-1.5">Tiêu đề công việc <span class="text-red-500">*</span></label>
+                    <input type="text" id="taskTitleInput" required placeholder="Ví dụ: Hoàn thiện báo cáo Quý 3..." class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-blue-500 transition-colors">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold mb-1.5">Trạng thái</label>
+                        <select id="taskStatusInput" class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-blue-500 transition-colors">
+                            <option value="Chưa bắt đầu">Chưa bắt đầu</option>
+                            <option value="Đang thực hiện">Đang thực hiện</option>
+                            <option value="Hoàn thành">Hoàn thành</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold mb-1.5">Độ ưu tiên</label>
+                        <select id="taskPriorityInput" class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-blue-500 transition-colors">
+                            <option value="Cao">Cao</option>
+                            <option value="Trung bình" selected>Trung bình</option>
+                            <option value="Thấp">Thấp</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold mb-1.5">Nhãn (Tags)</label>
+                    <select id="taskTagInput" class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-blue-500 transition-colors">
+                        <option value="#ThiếtKế">#ThiếtKế</option>
+                        <option value="#KinhDoanh">#KinhDoanh</option>
+                        <option value="#KỹThuật">#KỹThuật</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold mb-1.5">Mô tả ngắn</label>
+                    <textarea id="taskDescInput" rows="3" placeholder="Nhập chi tiết mô tả công việc..." class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-blue-500 transition-colors"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end space-x-3 pt-4 border-t border-gray-100 dark:border-gray-700">
+                    <button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">Hủy</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-accent hover:bg-accent-hover text-white shadow-lg shadow-accent/20 transition-all">Lưu công việc</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+
+    <!-- JAVASCRIPT LOGIC TRỌNG TÂM -->
+    <script>
+        // Dữ liệu mẫu thực tế (Tiếng Việt) theo yêu cầu
+        const defaultTasks = [
+            {
+                id: '1',
+                title: 'Hoàn thiện báo cáo Quý 3',
+                status: 'Đang thực hiện',
+                priority: 'Cao',
+                tag: '#KinhDoanh',
+                description: 'Cập nhật số liệu từ phòng tài chính và gửi cho ban giám đốc trước 17h thứ Sáu.'
+            },
+            {
+                id: '2',
+                title: 'Thiết kế giao diện Landing Page',
+                status: 'Chưa bắt đầu',
+                priority: 'Cao',
+                tag: '#ThiếtKế',
+                description: 'Xây dựng hệ thống UI kit theo phong cách Canva Pro phục vụ chiến dịch marketing mùa đông.'
+            },
+            {
+                id: '3',
+                title: 'Họp chiến lược Marketing',
+                status: 'Hoàn thành',
+                priority: 'Trung bình',
+                tag: '#KinhDoanh',
+                description: 'Thảo luận kế hoạch ngân sách quảng cáo mạng xã hội với team growth.'
+            },
+            {
+                id: '4',
+                title: 'Tối ưu hiệu suất mã nguồn Frontend',
+                status: 'Đang thực hiện',
+                priority: 'Thấp',
+                tag: '#KỹThuật',
+                description: 'Kiểm tra tốc độ tải trang, nén hình ảnh và dọn dẹp các tệp CSS/JS thừa.'
+            }
+        ];
+
+        // Trạng thái ứng dụng
+        let tasks = JSON.parse(localStorage.getItem('taskflow_tasks')) || defaultTasks;
+        let currentStatusFilter = 'all';
+
+        // Khởi tạo ứng dụng khi tải trang
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTasks();
+            initTheme();
+            lucide.createIcons();
+
+            // Lắng nghe sự kiện tìm kiếm thời gian thực
+            document.getElementById('searchInput').addEventListener('input', renderTasks);
+            document.getElementById('searchMobileInput').addEventListener('input', (e) => {
+                document.getElementById('searchInput').value = e.target.value;
+                renderTasks();
+            });
+
+            // Lắng nghe thay đổi bộ lọc nâng cao
+            document.getElementById('filterPriority').addEventListener('change', renderTasks);
+            document.getElementById('filterTag').addEventListener('change', renderTasks);
+        });
+
+        // Lưu dữ liệu vào localStorage
+        function saveTasks() {
+            localStorage.setItem('taskflow_tasks', JSON.stringify(tasks));
+        }
+
+        // --- RENDER GIAO DIỆN & TÍNH ĐIỂM THỐNG KÊ ---
+        function renderTasks() {
+            const searchVal = document.getElementById('searchInput').value.toLowerCase();
+            const priorityVal = document.getElementById('filterPriority').value;
+            const tagVal = document.getElementById('filterTag').value;
+
+            // Lọc danh sách công việc
+            const filtered = tasks.filter(task => {
+                const matchesSearch = task.title.toLowerCase().includes(searchVal) || task.description.toLowerCase().includes(searchVal) || task.tag.toLowerCase().includes(searchVal);
+                const matchesStatus = currentStatusFilter === 'all' || task.status === currentStatusFilter;
+                const matchesPriority = priorityVal === 'all' || task.priority === priorityVal;
+                const matchesTag = tagVal === 'all' || task.tag === tagVal;
+
+                return matchesSearch && matchesStatus && matchesPriority && matchesTag;
+            });
+
+            const taskListEl = document.getElementById('taskList');
+            const emptyStateEl = document.getElementById('emptyState');
+            taskListEl.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyStateEl.classList.remove('hidden');
+                emptyStateEl.classList.add('flex');
+            } else {
+                emptyStateEl.classList.add('hidden');
+                emptyStateEl.classList.remove('flex');
+
+                filtered.forEach(task => {
+                    const isCompleted = task.status === 'Hoàn thành';
+                    
+                    // Màu sắc theo độ ưu tiên
+                    let priorityBadgeColor = 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300';
+                    if (task.priority === 'Cao') priorityBadgeColor = 'bg-red-50 text-red-600 dark:bg-red-950/30 dark:text-red-400 border border-red-200/50 dark:border-red-900/50';
+                    if (task.priority === 'Trung bình') priorityBadgeColor = 'bg-amber-50 text-amber-600 dark:bg-amber-950/30 dark:text-amber-400 border border-amber-200/50 dark:border-amber-900/50';
+                    if (task.priority === 'Thấp') priorityBadgeColor = 'bg-blue-50 text-blue-600 dark:bg-blue-950/30 dark:text-blue-400 border border-blue-200/50 dark:border-blue-900/50';
+
+                    // Màu sắc trạng thái
+                    let statusBadgeColor = 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300';
+                    if (task.status === 'Hoàn thành') statusBadgeColor = 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/30 dark:text-emerald-400 border border-emerald-200/50 dark:border-emerald-900/50';
+                    if (task.status === 'Đang thực hiện') statusBadgeColor = 'bg-blue-50 text-blue-600 dark:bg-blue-950/30 dark:text-blue-400 border border-blue-200/50 dark:border-blue-900/50';
+
+                    const cardHtml = `
+                        <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm hover:shadow-md border border-gray-200/60 dark:border-gray-700/60 transition-all duration-300 group">
+                            <div class="flex items-start justify-between gap-4">
+                                <div class="flex items-start space-x-3.5">
+                                    <input type="checkbox" ${isCompleted ? 'checked' : ''} onchange="toggleTaskStatus('${task.id}')" class="mt-1.5 w-5 h-5 rounded-lg text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600 cursor-pointer accent-blue-600">
+                                    <div>
+                                        <h4 class="font-bold text-base ${isCompleted ? 'line-through text-gray-400 dark:text-gray-500' : 'text-gray-800 dark:text-gray-100'} transition-colors">${escapeHtml(task.title)}</h4>
+                                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 leading-relaxed">${escapeHtml(task.description)}</p>
+                                        
+                                        <div class="flex flex-wrap items-center gap-2 mt-3">
+                                            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold ${statusBadgeColor}">${task.status}</span>
+                                            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold ${priorityBadgeColor}">Ưu tiên: ${task.priority}</span>
+                                            <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-gray-100 dark:bg-gray-700/50 text-gray-600 dark:text-gray-300">${task.tag}</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Thao tác Sửa / Xóa -->
+                                <div class="flex items-center space-x-1 opacity-80 group-hover:opacity-100 transition-opacity">
+                                    <button onclick="openModal('${task.id}')" class="p-2 rounded-xl text-gray-400 hover:text-blue-600 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" title="Chỉnh sửa">
+                                        <i data-lucide="edit-3" class="w-4 h-4"></i>
+                                    </button>
+                                    <button onclick="confirmDelete('${task.id}')" class="p-2 rounded-xl text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors" title="Xóa">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    taskListEl.insertAdjacentHTML('beforeend', cardHtml);
+                });
+            }
+
+            updateStats();
+            lucide.createIcons();
+        }
+
+        // Cập nhật thống kê điểm số & thanh phần trăm
+        function updateStats() {
+            const total = tasks.length;
+            const completed = tasks.filter(t => t.status === 'Hoàn thành').length;
+            const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('completedCount').textContent = completed;
+            document.getElementById('progressPercent').textContent = percent + '%';
+            document.getElementById('progressBar').style.width = percent + '%';
+        }
+
+        // --- CRUD ACTIONS & MODAL LOGIC ---
+        function openModal(id = null) {
+            const modal = document.getElementById('taskModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const form = document.getElementById('taskForm');
+            form.reset();
+            document.getElementById('taskId').value = '';
+
+            if (id) {
+                modalTitle.textContent = 'Chỉnh sửa công việc';
+                const task = tasks.find(t => t.id === id);
+                if (task) {
+                    document.getElementById('taskId').value = task.id;
+                    document.getElementById('taskTitleInput').value = task.title;
+                    document.getElementById('taskStatusInput').value = task.status;
+                    document.getElementById('taskPriorityInput').value = task.priority;
+                    document.getElementById('taskTagInput').value = task.tag;
+                    document.getElementById('taskDescInput').value = task.description;
+                }
+            } else {
+                modalTitle.textContent = 'Thêm công việc mới';
+            }
+
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            modal.querySelector('div').classList.remove('scale-95');
+            modal.querySelector('div').classList.add('scale-100');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('taskModal');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            modal.querySelector('div').classList.remove('scale-100');
+            modal.querySelector('div').classList.add('scale-95');
+        }
+
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('taskId').value;
+            const title = document.getElementById('taskTitleInput').value.trim();
+            const status = document.getElementById('taskStatusInput').value;
+            const priority = document.getElementById('taskPriorityInput').value;
+            const tag = document.getElementById('taskTagInput').value;
+            const description = document.getElementById('taskDescInput').value.trim();
+
+            if (!title) return;
+
+            if (id) {
+                // Sửa
+                tasks = tasks.map(t => t.id === id ? { ...t, title, status, priority, tag, description } : t);
+                showToast('Cập nhật công việc thành công!', 'success');
+            } else {
+                // Thêm mới
+                const newTask = {
+                    id: Date.now().toString(),
+                    title,
+                    status,
+                    priority,
+                    tag,
+                    description
+                };
+                tasks.unshift(newTask);
+                showToast('Thêm công việc mới thành công!', 'success');
+            }
+
+            saveTasks();
+            renderTasks();
+            closeModal();
+        }
+
+        function toggleTaskStatus(id) {
+            tasks = tasks.map(t => {
+                if (t.id === id) {
+                    const newStatus = t.status === 'Hoàn thành' ? 'Đang thực hiện' : 'Hoàn thành';
+                    return { ...t, status: newStatus };
+                }
+                return t;
+            });
+            saveTasks();
+            renderTasks();
+            showToast('Đã cập nhật trạng thái nhiệm vụ', 'success');
+        }
+
+        function confirmDelete(id) {
+            if (confirm('Bạn có chắc chắn muốn xóa công việc này không?')) {
+                tasks = tasks.filter(t => t.id !== id);
+                saveTasks();
+                renderTasks();
+                showToast('Đã xóa công việc', 'error');
+            }
+        }
+
+        // --- BỘ LỌC & TƯƠNG TÁC KHÁC ---
+        function filterByStatus(status) {
+            currentStatusFilter = status;
+            
+            // Cập nhật giao diện active tab
+            document.querySelectorAll('.status-tab').forEach(tab => {
+                if (tab.getAttribute('data-status') === status) {
+                    tab.className = 'status-tab px-4 py-2 rounded-xl text-sm font-medium bg-blue-600 text-white shadow-sm transition-all whitespace-nowrap';
+                } else {
+                    tab.className = 'status-tab px-4 py-2 rounded-xl text-sm font-medium bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all whitespace-nowrap';
+                }
+            });
+
+            renderTasks();
+        }
+
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('searchMobileInput').value = '';
+            document.getElementById('filterPriority').value = 'all';
+            document.getElementById('filterTag').value = 'all';
+            filterByStatus('all');
+            showToast('Đã đặt lại tất cả bộ lọc', 'success');
+        }
+
+        // --- DARK MODE LOGIC ---
+        function initTheme() {
+            const isDark = localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            if (isDark) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+
+            document.getElementById('themeToggle').addEventListener('click', () => {
+                if (document.documentElement.classList.contains('dark')) {
+                    document.documentElement.classList.remove('dark');
+                    localStorage.setItem('theme', 'light');
+                } else {
+                    document.documentElement.classList.add('dark');
+                    localStorage.setItem('theme', 'dark');
+                }
+            });
+        }
+
+        // --- TOAST NOTIFICATION ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            const bgColor = type === 'success' ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900' : 'bg-red-600 text-white';
+            const iconName = type === 'success' ? 'check-circle' : 'alert-circle';
+
+            toast.className = `flex items-center space-x-3 px-4 py-3 rounded-2xl shadow-xl text-sm font-medium transform translate-y-4 opacity-0 transition-all duration-300 ${bgColor} pointer-events-auto`;
+            toast.innerHTML = `
+                <i data-lucide="${iconName}" class="w-5 h-5 flex-shrink-0"></i>
+                <span>${message}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            // Hiệu ứng hiện
+            setTimeout(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            }, 10);
+
+            // Tự động ẩn sau 3 giây
+            setTimeout(() => {
+                toast.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Tiện ích chống XSS cơ bản
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
